@@ -25,7 +25,54 @@ LLM teacher + a weighted ranker you can read.
 > [`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md#what-could-not-be-extracted) —
 > the honest gaps are listed there).
 
-## Quick start — zero-config first
+> **Install in Muse — zero questions.** Give Muse this link and say:
+> "Install the Personal Recommender, zero questions, use defaults."
+> Muse reads `muse-space.json`, installs the skill + space + default
+> config + nightly job, seeds a neutral profile, and your first feed
+> appears. No questions, no keys, no accounts. Verify any install with
+> `node scripts/self-check.mjs` (add `--fix` to repair it).
+
+## Install in Muse — zero questions
+
+This is the install. There is nothing to decide first.
+
+**Step 1.** Open Muse and paste this:
+
+> Install the Personal Recommender from
+> https://github.com/mslitao/muse-personal-llm-recommender-skill
+> — zero questions, use defaults.
+
+**Step 2.** Done. Muse installs everything from `muse-space.json`:
+the skill (`SKILL.md`), the space (`personal-recommender`), the default
+config (`config.example.json` → `config.json`), the nightly job
+(`personal-recommender-nightly-feed`, 02:00 local, ready by 07:00),
+and a neutral seeded profile. Your first 20-item feed generates
+automatically from public sources (Google News RSS and friends — no
+key, no account). It improves from your engagement after that. Nothing
+leaves your machine.
+
+The defaults are genuinely zero-config: a neutral profile (one topic,
+General learning, weight 0.5 — it assumes nothing about your age,
+gender, household, or life stage), public RSS sources only, 20-item
+feed, and all optional modules off (family lenses, age-fit, local
+context). Customise afterwards, at your own pace: answer the setup
+wizard (`node scripts/setup.mjs`), run the guided flow
+(`node scripts/guide.mjs`), or apply a preset in one tap
+(`node scripts/apply-preset.mjs <name>`) — see
+[Customise it](#customise-it--presets-and-guided-help).
+
+If anything looks wrong after install, run the self-check:
+
+```bash
+node scripts/self-check.mjs --fix
+```
+
+It verifies — in plain language — that the skill is loaded, the config
+is present and valid, the profile is seeded, the server answers, the
+first feed was generated, and the nightly job is scheduled, and it
+repairs anything missing (re-running init with defaults).
+
+## Install on your own machine — also zero questions
 
 For everyone — any gender, any age, any life stage. The default profile
 is neutral: it assumes nothing about you. Family lenses, age-fit, and
@@ -44,25 +91,27 @@ Or without cloning first:
 curl -fsSL https://raw.githubusercontent.com/mslitao/muse-personal-llm-recommender-skill/main/install.sh | bash
 ```
 
-That is the whole install. The installer checks Node ≥ 18, copies
-`config.example.json` → `config.json` (defaults — every weight, slot
-count, decay rate, and cap is tunable there; see `config.md`), then runs
-**init** (`scripts/init.mjs`) end to end: the **setup wizard**
-(`scripts/setup.mjs`, 3 quick questions — interests, preferred formats,
-minutes per day — plus optional household/local questions, or
-`--skip` to start with defaults) writes a labelled SEEDED `profile.json`,
-then the reference server starts and **your first feed generates
-automatically within minutes**, from sensible defaults + public sources
-(Google News RSS and friends — no key, no account). It improves from
-your engagement after that. Nothing leaves your machine.
+That is the whole install. It asks nothing: the installer checks Node
+≥ 18, copies `config.example.json` → `config.json` (defaults — every
+weight, slot count, decay rate, and cap is tunable there; see
+`config.md`), seeds a neutral labelled SEEDED `profile.json`, starts
+the reference server, and **your first feed generates automatically
+within minutes**, from sensible defaults + public sources. Then it runs
+the self-check and reports PASS/FAIL per item.
 
-Prefer to skip the questions entirely?
+Want to answer the setup questions instead? They are optional, and
+only ever post-install:
 
 ```bash
-node scripts/init.mjs --skip
+./install.sh --wizard
 ```
 
-That seeds a neutral default profile and generates the first feed.
+Or any time afterwards:
+
+```bash
+node scripts/setup.mjs
+```
+
 You can customise everything afterwards (below).
 
 ## Customise it — presets and guided help
@@ -110,7 +159,8 @@ Turn a module on in the wizard (question 4), with a preset, or in
    into your Muse skills folder, or point your Muse at this repo. The
    skill is the playbook: architecture, decoder, ranker, attention,
    reward, exploration, read state, long/short-term tracking.
-2. **Seed your profile.** The wizard does this for you; or copy
+2. **Seed your profile.** The zero-question install does this for you
+   (neutral defaults, labelled SEEDED). Or copy
    `examples/seed-profile.example.md` to `profile.md` and fill it in
    from *your own* records. No profile ships with real data; every
    example value is marked EXAMPLE. See
@@ -267,12 +317,14 @@ and measure for 7 days before changing another.
 
 ```
 README.md                  this file (repo: muse-personal-llm-recommender-skill)
-install.sh                 one-command install (checks Node, writes config, runs wizard)
+muse-space.json            zero-question install manifest for Muse (skill + space + config + nightly job)
+install.sh                 one-command install, zero questions (checks Node, writes config, seeds defaults, first feed, self-check)
 config.example.json        all tunable parameters (copy to config.json)
 config.schema.json         validation for config.json
 config.md                  what each parameter does
-scripts/setup.mjs          setup wizard — guided first run, writes profile.json
-scripts/init.mjs           one-command init: wizard + first feed, end to end
+scripts/setup.mjs          setup wizard — optional, post-install only (3 quick questions)
+scripts/init.mjs           one-command init: defaults + first feed, end to end (--wizard to ask questions)
+scripts/self-check.mjs     post-install self-check — PASS/FAIL per item, --fix repairs automatically
 scripts/guide.mjs          guided customisation — proposes changes, you accept
 scripts/apply-preset.mjs   one-tap preset apply
 presets/                   preset packs: news-reader, video-creator, parent, student, fitness

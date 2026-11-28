@@ -6,11 +6,16 @@ description: Build and run a single-user, OneRec-inspired daily recommender — 
 # Personal Recommender — skill
 
 Repo: **muse-personal-llm-recommender-skill** (public, MIT).
-Install: `./install.sh` (one command — checks Node ≥ 18, writes
-`config.json` from `config.example.json`, runs `scripts/init.mjs`:
-setup wizard + first feed, end to end). Zero-config path first:
-`node scripts/init.mjs --skip` seeds neutral defaults and generates
-the first feed within minutes from public sources. All tunable
+Install (zero questions): give Muse the repo link and say "Install the
+Personal Recommender, zero questions, use defaults." Muse reads
+`muse-space.json`, installs the skill + space + default config + nightly
+job, seeds a neutral profile, and generates the first feed — no questions,
+no keys, no accounts. Or run `./install.sh` (one command — checks Node ≥ 18,
+writes `config.json` from `config.example.json`, runs `scripts/init.mjs
+--skip`: neutral defaults + first feed, end to end, then the self-check).
+The setup wizard (`scripts/setup.mjs`) is optional and post-install only
+(`./install.sh --wizard`, or any time afterwards). Verify any install
+with `node scripts/self-check.mjs` (add `--fix` to repair it). All tunable
 parameters live in `config.json` (see `config.md`); nothing is
 hard-coded. All text in this package is English.
 

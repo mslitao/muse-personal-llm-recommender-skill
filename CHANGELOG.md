@@ -2,6 +2,30 @@
 
 All notable changes to the Personal Recommender shareable package.
 
+## [0.2.0] — Unreleased (zero-question install)
+
+- `muse-space.json` — install manifest at the repo root: install mode
+  `zero-question`, skill + space + default config + nightly job,
+  neutral defaults, no keys or accounts required. A new user opens the
+  repo link in Muse, says "Install the Personal Recommender, zero
+  questions, use defaults", and the first feed appears.
+- `scripts/self-check.mjs` — post-install self-check in plain
+  language (skill loaded, config valid, profile seeded, server
+  answers, first feed generated, nightly job scheduled); `--fix`
+  repairs anything missing by re-running init with defaults.
+- `install.sh` and `scripts/init.mjs` are zero-question by default:
+  they seed neutral defaults and generate the first feed without
+  asking anything, then run the self-check. The setup wizard
+  (`scripts/setup.mjs`) is now optional and post-install only
+  (`./install.sh --wizard`, or any time afterwards).
+- `README.md` and `deploy/DEPLOYMENT.md` rewritten around the
+  Muse-space install path first; manual / Docker / local-server /
+  skill-only / rebuild-from-scratch paths kept as clearly secondary
+  advanced alternatives.
+- Honest limit, stated in `DEPLOYMENT.md`: the end-to-end Muse-space
+  auto-install has not been run and verified in this workspace — it
+  still needs a live test by opening the repo link in Muse.
+
 ## [0.1.0] — 2026-11-27
 
 First shareable snapshot. Repo name decided: **muse-personal-llm-recommender-skill**

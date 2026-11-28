@@ -1,8 +1,11 @@
 // init — one-command end-to-end setup for muse-personal-llm-recommender-skill.
-//   node scripts/init.mjs [--skip]
+//   node scripts/init.mjs [--skip | --wizard]
+// Zero-question by default: with no flags it seeds neutral defaults and
+// generates the first feed. --wizard asks the 3 setup questions instead
+// (optional, post-install style). --skip is the same as the default.
 // Does everything, in order:
 //   1. Ensures config.json exists (copies config.example.json).
-//   2. Runs the setup wizard (or --skip for defaults) if profile.json is missing.
+//   2. Seeds a neutral profile with defaults (or runs the setup wizard with --wizard).
 //   3. Starts the reference server, waits for it to be healthy.
 //   4. Generates the first feed automatically (zero-config: public RSS sources).
 //   5. Prints the feed and stops the server.
@@ -13,7 +16,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP = process.argv.includes('--skip');
+// Zero-question by default: the wizard runs only when --wizard is passed.
+// --skip (kept for compatibility) means the same as the default.
+const WIZARD = process.argv.includes('--wizard');
+const SKIP = !WIZARD;
 
 function run(cmd, args, opts = {}) {
   return new Promise((resolve, reject) => {
@@ -31,7 +37,11 @@ if (!existsSync(join(root, 'config.json'))) {
   console.log('Created config.json (defaults — edit any time, see config.md).');
 }
 if (!existsSync(join(root, 'profile.json'))) {
-  console.log('No profile yet — running the setup wizard (3 quick questions, or --skip for defaults).');
+  if (WIZARD) {
+    console.log('No profile yet — running the setup wizard (3 quick questions).');
+  } else {
+    console.log('No profile yet — seeding neutral defaults (no questions asked; run with --wizard to answer the setup questions instead).');
+  }
   await run('node', [join(root, 'scripts', 'setup.mjs'), ...(SKIP ? ['--skip'] : [])]);
 } else {
   console.log('profile.json found — keeping it.');

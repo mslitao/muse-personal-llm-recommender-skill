@@ -1,8 +1,21 @@
 # Deploying as a Muse space
 
-This is the deployment path for the original full implementation. It is
-documented here so the space can be rebuilt; the space source itself is
-not in this repo (see `DEPLOYMENT.md` — "What could not be extracted").
+## Zero-question install (use this first)
+
+Do not rebuild the space by hand unless you have to. The normal path
+is the zero-question install in `muse-space.json` (repo root) — see
+`DEPLOYMENT.md` Option A:
+
+1. Open Muse and paste: "Install the Personal Recommender from
+   https://github.com/mslitao/muse-personal-llm-recommender-skill
+   — zero questions, use defaults."
+2. Done. Muse installs the skill, the space, the default config, and
+   the nightly job, seeds a neutral profile, and generates the first
+   feed. Verify with `node scripts/self-check.mjs --fix`.
+
+The rest of this file documents the original full implementation so
+the space can be rebuilt by hand if the manifest path is unavailable.
+It is the advanced path, not the default.
 
 ## What the space is
 

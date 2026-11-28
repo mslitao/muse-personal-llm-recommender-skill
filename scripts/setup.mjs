@@ -1,4 +1,6 @@
-// Setup wizard — guided first run for muse-personal-llm-recommender-skill.
+// Setup wizard — optional, post-install only. The zero-question install
+// never runs this: defaults are seeded automatically, and you can run the
+// wizard any time afterwards if you want to answer the questions.
 // Asks 3-5 quick questions, or run with --skip to start with defaults.
 // Writes profile.json (SEEDED, labelled) next to the repo root.
 // No personal data leaves this machine. All prompts and messages are in English.
