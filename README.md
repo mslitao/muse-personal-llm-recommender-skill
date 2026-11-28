@@ -186,14 +186,40 @@ collect → encode → decode → search → rank → daily feed → engage → 
   × recency decay. Strengths: save +1.2, like +1.0, complete watch +0.8,
   search click +0.5, dwell > 30 s +0.3, fast skip (< 2 s) −0.6,
   Not interested −1.0.
-- **Decode (two stages).** First predict *intent + agent/tool* for each
-  slot (news search, reminder lookup, creator-idea generator, video search,
-  local lookup …), then write the search prompt. One prompt per slot,
-  3 candidates per slot in parallel, MMR selection
-  (0.7 × relevance − 0.3 × max similarity; near-duplicates with
-  Jaccard > 0.85 dropped). Prompts are the system's "semantic IDs":
-  they must come from an allow-list of legal prompts (legality 100% by
-  construction) — see `prompts/decoder-slots.md`.
+- **Decode (BOS first, then two stages).** First predict a BOS label
+  per slot — which card type this slot needs (`BOS_NEWS`,
+  `BOS_REMINDER`, `BOS_VIDEO`, `BOS_CREATOR`, `BOS_SUMMARY_STOCK`,
+  `BOS_SUMMARY_LOCAL`, `BOS_INFO`) — from profile + session intent +
+  time of day + recent engagement. The BOS picks the card template and
+  the reward weights, and is logged in the decoder trace. Then predict
+  *intent + agent/tool* for each slot (news search, reminder lookup,
+  creator-idea generator, video search, local lookup …), then write
+  the search prompt. One prompt per slot, 3 candidates per slot in
+  parallel, MMR selection (0.7 × relevance − 0.3 × max similarity;
+  near-duplicates with Jaccard > 0.85 dropped). Prompts are the
+  system's "semantic IDs": they must come from an allow-list of legal
+  prompts (legality 100% by construction) — see
+  `prompts/decoder-slots.md`.
+- **Card templates.** One template per card type (news, video, reminder,
+  info, creator, summary) covering size, UI, interactions, and
+  per-type learning signals. A dislike of one card never rejects its
+  whole vertical: Skip asks why, and only "less of this whole topic"
+  lowers the topic.
+- **Sources.** Google News / Hacker News / YouTube are live.
+  Facebook, X, Instagram, Threads are listed as coming soon, off by
+  default, toggled on only when their connectors exist.
+- **Reminders hub.** A one-line strip above the feed (count + next
+  item) expands to Today / Tomorrow / This week / Later, with calendar
+  downloads. Reminders in the hub never also appear as feed cards.
+- **Digests.** Markets & points, local events, and kids & school
+  summaries are predicted from your last 14 days of engagement, each
+  with a relevance score and a plain-language reason, then filled by
+  one live search.
+- **About me.** Profile and Context are one view, not two tabs.
+  Profile = long-term interests (the decoder's condition); Context =
+  right-now activity (derived live from what you did). Weights render
+  as two-tone bars (solid = long-term, light = short-term); Context
+  renders as a 7-day activity strip and a change-log timeline.
 - **Rank.** Transparent score, shown per item (verified against the
   live implementation; an earlier 0.35/0.20 component sum is superseded):
   `total = 0.5 × R_watch + 0.3 × R_like + 0.2 × R_save

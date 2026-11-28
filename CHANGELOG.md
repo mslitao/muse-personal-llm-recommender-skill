@@ -2,7 +2,50 @@
 
 All notable changes to the Personal Recommender shareable package.
 
-## [0.2.0] — Unreleased (zero-question install)
+## [0.3.0] — Unreleased (BOS, card templates, granular feedback)
+
+- **BOS end-to-end.** The decoder predicts a BOS label per slot first
+  (`BOS_NEWS`, `BOS_REMINDER`, `BOS_VIDEO`, `BOS_CREATOR`,
+  `BOS_SUMMARY_STOCK`, `BOS_SUMMARY_LOCAL`, `BOS_INFO`), logged in the
+  decoder trace; the BOS selects the card template and the
+  reward-tower fusion weights, and a per-BOS bandit tunes slot weights.
+- **Card-template registry.** One template per card type (news, video,
+  reminder, info, creator, summary) covering size, UI scheme,
+  interaction mode, and per-type learning signals; listed and editable
+  in the Context/Debug view.
+- **Granular negative feedback.** Skip opens a reason picker; hide /
+  not relevant / already seen / bad timing affect only that one post
+  (topic delta −0.01, or 0 for hide); a bad source costs −0.02. Only
+  "less of this whole topic" or See less lowers the topic (−0.08 /
+  −0.10). Hide / dismiss / snooze never touch topic weights, attention,
+  exploration streaks, or the duration signal.
+- **Source catalog.** Web search / Google News / Hacker News / YouTube
+  live and on; Facebook, X, Instagram, Threads shown as coming soon,
+  off by default, toggle saved for when their connectors land.
+- **Reminders hub.** Compact one-line strip above the feed (count +
+  next item), expanding to Today / Tomorrow / This week / Later with
+  per-row calendar downloads; hub reminders are never duplicated as
+  feed cards.
+- **Behaviour-predicted digests.** Markets & points, local events, and
+  kids & school summaries predicted from the last 14 days of
+  engagement + topic weights, each with relevance and a plain-language
+  reason, then filled by one live search.
+- **UI copy.** "Issue" renamed to "Feed" everywhere (New feed,
+  Feed #N, Past feeds); the Search tab is removed.
+- **About me.** Profile and Context merged into one view with explicit
+  definitions (Profile = long-term interests, the decoder's condition;
+  Context = right-now activity, derived live from the event log) and
+  one canonical store per concept; the debug endpoint reads the same
+  synchronised weights as the profile endpoints.
+- **Visualisation (presentation only).** Profile weights as two-tone
+  stacked bars (solid = long-term, light = short-term, vs the 0.70
+  cap); Context as a 7-day activity heat strip, attention as
+  percentage bars, change log as a timeline. Backend numbers unchanged.
+- All content English-only and audience-neutral; no personal data.
+  Verified: JSON parses, `node --check` on touched scripts, fresh
+  `./install.sh` + self-check 5/5.
+
+## [0.2.0] — 2026-11-27 (zero-question install)
 
 - `muse-space.json` — install manifest at the repo root: install mode
   `zero-question`, skill + space + default config + nightly job,

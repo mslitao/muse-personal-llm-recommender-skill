@@ -11,6 +11,28 @@ local — plus explore-open / explore-new variants. On inference failure,
 fall back to deterministic template prompts built from stored topic
 weights (never fail the feed silently).
 
+## BOS labels (Stage 0 — before intent)
+
+Before intent, the decoder predicts one BOS (beginning-of-sequence)
+label per slot — which card type this slot needs. The BOS selects the
+card template and the reward-tower fusion weights for the item, and is
+logged in the decoder trace (BOS → slot → prompt → agent/tool →
+template). A per-BOS bandit tunes slot weights from feedback.
+
+| BOS label | Card type | Reward signal |
+|---|---|---|
+| `BOS_NEWS` | news / deep-dive | open / dwell |
+| `BOS_REMINDER` | reminder / action | Done / completion |
+| `BOS_VIDEO` | entertainment video | watch completion |
+| `BOS_CREATOR` | creator idea | save / use |
+| `BOS_SUMMARY_STOCK` | markets & points digest | expand / dwell |
+| `BOS_SUMMARY_LOCAL` | local events digest | expand / register |
+| `BOS_INFO` | existing-info | open / dwell |
+
+A BOS is conditioned on profile + session intent + time of day +
+recent engagement. Every feed item carries its BOS label; the Debug
+panel shows the BOS distribution per feed.
+
 ## Slot types (one prompt each, per daily batch)
 
 | Slot | Agent / tool | Returns | Card kind |

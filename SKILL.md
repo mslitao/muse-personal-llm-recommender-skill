@@ -53,11 +53,20 @@ collect → encode → decode → search → rank → daily feed → engage → 
   recency decay. Strengths: save +1.2, like +1.0, complete watch +0.8,
   search click +0.5, dwell > 30 s +0.3, fast skip (< 2 s) −0.6,
   Not interested −1.0. Weekly decay ×0.92 on working memory.
-- **Decode (two stages).** Stage 1: predict intent + agent/tool per slot.
-  Stage 2: write the search prompt. 3 candidates per slot in parallel,
-  MMR selection (λ = 0.7 relevance − 0.3 max similarity; Jaccard > 0.85
-  dropped). Prompts are prompt-as-SID: they must come from the allow-list
-  (`prompts/decoder-slots.md`); legality must be 100% by construction.
+- **Decode (two stages, BOS first).** Stage 0: predict a BOS
+  (beginning-of-sequence) label per slot — which card type this slot
+  needs: `BOS_NEWS`, `BOS_REMINDER`, `BOS_VIDEO`, `BOS_CREATOR`,
+  `BOS_SUMMARY_STOCK`, `BOS_SUMMARY_LOCAL`, `BOS_INFO` — conditioned
+  on profile + session intent + time of day + recent engagement. The
+  BOS is logged in the decoder trace (BOS → slot → prompt → agent/tool
+  → card template) and selects both the card template and the
+  reward-tower fusion weights for that item; a per-BOS bandit tunes
+  slot weights from feedback. Stage 1: predict intent + agent/tool
+  per slot. Stage 2: write the search prompt. 3 candidates per slot in
+  parallel, MMR selection (λ = 0.7 relevance − 0.3 max similarity;
+  Jaccard > 0.85 dropped). Prompts are prompt-as-SID: they must come
+  from the allow-list (`prompts/decoder-slots.md`); legality must be
+  100% by construction.
 - **Search.** Each prompt triggers one backend search against the user's
   configured public sources. No query contains personal identifiers.
 - **Rank.** `total = 0.5 × R_watch + 0.3 × R_like + 0.2 × R_save
@@ -83,6 +92,38 @@ collect → encode → decode → search → rank → daily feed → engage → 
   see_more / dwell / skip. Liked twice → graduates to a live interest
   at 0.15; skipped twice → cools 7 days. Never replaces reminders.
   See `prompts/exploration.md`.
+- **Card-template registry.** One template per card type (news, video,
+  reminder, info, creator, summary), defined in one place and listed +
+  editable in the Context/Debug view. Each template covers size (large
+  hero for video/creator, medium for news, compact for reminders, wide
+  for summaries), UI scheme (layout, cover, title/summary length,
+  chips), interaction mode (reminder: Done/Dismiss/snooze; news:
+  open/save; video: play; summary: expand; local event: register/book),
+  and per-type learning signals (dwell for video, open for news, Done
+  for reminders, expand for summaries). The BOS label selects the
+  template; the reward towers are BOS-aware (a reminder's reward is
+  Done/completion, a video's is watch completion, a summary's is
+  expand/dwell — not one flat reward for all).
+- **Granular negative feedback.** Skip opens a reason picker: hide /
+  not relevant / already seen / bad timing affect only that one post
+  (topic delta −0.01, or 0 for hide); a bad source costs −0.02. Only
+  "less of this whole topic" or See less lowers the topic (−0.08 /
+  −0.10) and can cool it. Hide / dismiss / snooze never touch topic
+  weights, attention, exploration streaks, or the duration signal. A
+  dislike of one post is never a dislike of its whole vertical.
+- **Source catalog.** Web search / Google News / Hacker News / YouTube
+  are live and on. Facebook, X, Instagram, Threads are shown as
+  coming soon, off by default; the toggle is saved for when their
+  connectors land and they are never fetched meanwhile.
+- **Reminders hub.** A compact one-line strip above the feed (count +
+  next item) expands to Today / Tomorrow / This week / Later groups,
+  with a per-row calendar download. Reminders that live in the hub are
+  NOT duplicated as feed cards — the hub is the single entry point.
+- **Behaviour-predicted digests.** Markets & points, local events, and
+  kids & school summaries are predicted from the last 14 days of real
+  engagement + topic weights, each showing its relevance and a
+  plain-language reason, then filled by one live search — not by
+  digging the web blindly.
 - **Read state.** Opened items leave the feed → Read history. Candidate
   pool excludes anything read in the last 30 days (dedupe URL + title).
   Reminders exempt: stay until date passes or Done / Dismiss.
@@ -92,12 +133,27 @@ collect → encode → decode → search → rank → daily feed → engage → 
   never pushes a topic over the 0.70 cap. Graduation: short liked twice
   in 7 days → long at 0.15. Cooling: long with zero engagement 30 days
   → ×0.5, flagged "cooling", not deleted.
-- **About the user.** Context Viewer shows an "About" section: interests,
-  focus points, personality traits — every line with evidence + origin,
-  editable in place, corrections survive refreshes (origin
-  `user-corrected`). Refresh weekly (distilled gist), merge-only:
-  seeded topics and short-term spikes are never deleted, near-duplicates
-  fold into their seeded canonical topic.
+- **About the user (one "About me" view, not two tabs).** Profile and
+  Context used to be two tabs showing the same facts twice; they are
+  now one view with two clearly labelled sections and one definition
+  each, shown at the top of the page. Profile = long-term stable
+  interests and preferences — the decoder's condition. Context =
+  right-now and recent activity, derived live from the event log.
+  Flow: engagement → Context updates immediately → Profile changes
+  only via graduation / manual edit / weekly encode → decoder. One
+  canonical store per concept: About the user, gist, local context,
+  and weights live only in Profile; attention, today's timeline,
+  working memory, and the change log live only in Context. The
+  getDebugContext endpoint reads the same synchronised weights as
+  getProfile/getAbout, so one topic can never show two values.
+- **Visualisation (presentation only).** The numbers are unchanged;
+  only the rendering is visual. Profile weights render as two-tone
+  stacked bars (solid = long-term, light = short-term, against the
+  0.70 cap) with trend / spiking / cooling chips; sub-interests nest
+  under their area as chip groups; local/age are a chip row. Context
+  renders as a 7-day activity heat strip (events + likes/saves/skips
+  per day), attention as percentage bars, and the change log as a
+  timeline. One visualisation per section, readable on mobile.
 
 ## Feed contract
 
@@ -120,7 +176,9 @@ collect → encode → decode → search → rank → daily feed → engage → 
 ## UI contract
 
 - Light, fresh theme. ALL UI text in English (source content keeps its
-  original language). Zero non-English UI chrome.
+  original language). Zero non-English UI chrome. The feed is called
+  "Feed" everywhere — "New feed", "Feed #N", "Past feeds". There is no
+  Search tab; search lives inside the feed as a per-item action.
 - Visual-first, Xiaohongshu-style waterfall: large cover, short title,
   likes/saves visible, tap into detail. Feed-view summary: one-line hook
   (~12 words) + ≤ 3 short bullets, < 40 words per card; full text only
@@ -130,15 +188,21 @@ collect → encode → decode → search → rank → daily feed → engage → 
   Image-less cards take a shown score penalty (−0.10).
 - One primary action per card; progressive disclosure; less-is-more
   chrome, unlimited content quantity.
-- Context Viewer: static profile, long-term memory, working memory
-  (last 7 days), current session timeline, attention snapshot, change
-  log. Searchable / filterable / exportable JSON.
+- "About me" view: Profile section (static profile, long-term memory,
+  About the user, local section, sub-interest map) + Context section
+  (working memory last 7 days, current session timeline, attention
+  snapshot, change log). Searchable / filterable / exportable JSON.
+  All editable by the user, in place.
 - Per-card: Like / Save / Not interested / See more / See less.
   See more +0.10 (cap 0.70); See less −0.10 (floor 0), suppressed next
   batch; twice in 7 days cools 7 days. Immediate visible feedback +
   change-log entry.
-- "About" section, local section (city, timezone, venues, kids'
-  ages/grades), sub-interest map — all editable by the user.
+- "About the user" section (in Profile): interests, focus points,
+  personality traits — every line with evidence + origin, editable in
+  place, corrections survive refreshes (origin `user-corrected`).
+  Refresh weekly (distilled gist), merge-only: seeded topics and
+  short-term spikes are never deleted, near-duplicates fold into
+  their seeded canonical topic.
 
 ## ML Scientist role
 
