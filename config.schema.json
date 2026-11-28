@@ -1,0 +1,374 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "properties": {
+    "attention": {
+      "properties": {
+        "formatMatchDifferent": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "formatMatchSame": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "last24hBoost": {
+          "minimum": 1,
+          "type": "number"
+        },
+        "softmaxTau": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "top1Cap": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "topEvents": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "topShown": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "weeklyDecay": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "decoder": {
+      "properties": {
+        "candidatesPerSlot": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "jaccardDropThreshold": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "mmrLambda": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "mmrSimilarityWeight": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "exploration": {
+      "properties": {
+        "coolDays": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "coolSkips": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "graduationLikes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "graduationWindowDays": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reserve": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "thompsonAlpha0": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "thompsonBeta0": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "feed": {
+      "properties": {
+        "expiryHours": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxConsecutiveSameKind": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxPerSource": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxPerTopic": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "minExploration": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minKinds": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "minNonNews": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sameTopicMinGap": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "size": {
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "targetExploration": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "nightly": {
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "hourLocal": {
+          "maximum": 23,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "readyByHourLocal": {
+          "maximum": 23,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ranker": {
+      "properties": {
+        "explorationBonus": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "imagePenalty": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "llmRerankBlend": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "llmRerankTopK": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "localBoost": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "wLike": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "wSave": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "wWatch": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "readState": {
+      "properties": {
+        "exclusionDays": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "reward": {
+      "properties": {
+        "onlineUpdateRate": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "strengths": {
+          "properties": {
+            "completeWatch": {
+              "type": "number"
+            },
+            "dwellOver30s": {
+              "type": "number"
+            },
+            "fastSkip": {
+              "type": "number"
+            },
+            "like": {
+              "type": "number"
+            },
+            "notInterested": {
+              "type": "number"
+            },
+            "save": {
+              "type": "number"
+            },
+            "searchClick": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "topics": {
+      "properties": {
+        "coolingFactor": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "explorationGraduationWeight": {
+          "maximum": 0.7,
+          "minimum": 0,
+          "type": "number"
+        },
+        "longTermCoolingDays": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "longTermWeeklyDecay": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "seeLessDelta": {
+          "type": "number"
+        },
+        "seeMoreDelta": {
+          "type": "number"
+        },
+        "shortTermExpiryDays": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "shortTermWeeklyDecay": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "weightCap": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "workingMemoryDecay": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "ui": {
+      "properties": {
+        "language": {
+          "const": "en",
+          "type": "string"
+        },
+        "maxWordsPerCard": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "realPhotoCoverageTarget": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "theme": {
+          "const": "light",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "modules": {
+      "properties": {
+        "ageFit": {
+          "type": "boolean"
+        },
+        "familyLenses": {
+          "type": "boolean"
+        },
+        "local": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "sources": {
+      "properties": {
+        "rss": {
+          "items": {
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "url"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "feed",
+    "ranker",
+    "attention",
+    "reward",
+    "topics",
+    "exploration",
+    "decoder",
+    "readState",
+    "nightly",
+    "ui",
+    "modules",
+    "sources"
+  ],
+  "title": "PersonalRecommenderConfig",
+  "type": "object"
+}

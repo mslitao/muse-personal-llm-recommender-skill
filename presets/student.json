@@ -1,0 +1,1 @@
+{"description":"EXAMPLE preset. Study help, papers, and affordable tools. For a student who wants learning material, not noise.","formats":["article","video"],"minutesPerDay":30,"name":"student","topics":[{"label":"Study techniques","weight":0.65},{"label":"Research papers","weight":0.6},{"label":"Free courses and tools","weight":0.5},{"label":"Campus and career","weight":0.4}]}

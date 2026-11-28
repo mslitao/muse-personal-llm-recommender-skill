@@ -1,0 +1,105 @@
+{
+  "$schema": "./config.schema.json",
+  "attention": {
+    "formatMatchDifferent": 0.7,
+    "formatMatchSame": 1.0,
+    "last24hBoost": 1.5,
+    "softmaxTau": 1.0,
+    "top1Cap": 0.6,
+    "topEvents": 50,
+    "topShown": 8,
+    "weeklyDecay": 0.92
+  },
+  "decoder": {
+    "candidatesPerSlot": 3,
+    "jaccardDropThreshold": 0.85,
+    "mmrLambda": 0.7,
+    "mmrSimilarityWeight": 0.3
+  },
+  "exploration": {
+    "coolDays": 7,
+    "coolSkips": 2,
+    "graduationLikes": 2,
+    "graduationWindowDays": 7,
+    "reserve": 3,
+    "thompsonAlpha0": 2,
+    "thompsonBeta0": 2
+  },
+  "feed": {
+    "expiryHours": 24,
+    "maxConsecutiveSameKind": 2,
+    "maxPerSource": 3,
+    "maxPerTopic": 3,
+    "minExploration": 2,
+    "minKinds": 5,
+    "minNonNews": 3,
+    "sameTopicMinGap": 3,
+    "size": 20,
+    "targetExploration": 3
+  },
+  "nightly": {
+    "enabled": true,
+    "hourLocal": 2,
+    "readyByHourLocal": 7
+  },
+  "ranker": {
+    "explorationBonus": 0.08,
+    "imagePenalty": 0.1,
+    "llmRerankBlend": 0.4,
+    "llmRerankTopK": 40,
+    "localBoost": 0.1,
+    "wLike": 0.3,
+    "wSave": 0.2,
+    "wWatch": 0.5
+  },
+  "readState": {
+    "exclusionDays": 30
+  },
+  "reward": {
+    "onlineUpdateRate": 0.05,
+    "strengths": {
+      "completeWatch": 0.8,
+      "dwellOver30s": 0.3,
+      "fastSkip": -0.6,
+      "like": 1.0,
+      "notInterested": -1.0,
+      "save": 1.2,
+      "searchClick": 0.5
+    }
+  },
+  "topics": {
+    "coolingFactor": 0.5,
+    "explorationGraduationWeight": 0.15,
+    "longTermCoolingDays": 30,
+    "longTermWeeklyDecay": 0.97,
+    "seeLessDelta": -0.1,
+    "seeMoreDelta": 0.1,
+    "shortTermExpiryDays": 14,
+    "shortTermWeeklyDecay": 0.7,
+    "weightCap": 0.7,
+    "workingMemoryDecay": 0.92
+  },
+  "ui": {
+    "language": "en",
+    "maxWordsPerCard": 40,
+    "realPhotoCoverageTarget": 0.7,
+    "theme": "light"
+  },
+  "modules": {
+    "familyLenses": false,
+    "ageFit": false,
+    "local": false
+  },
+  "sources": {
+    "rss": [
+      {
+        "name": "Google News",
+        "url": "https://news.google.com/rss/search?q={query}&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Hacker News",
+        "url": "https://hn.algolia.com/api/v1/search?query={query}&tags=story"
+      }
+    ]
+  }
+}

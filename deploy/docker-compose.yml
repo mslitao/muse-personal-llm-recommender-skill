@@ -1,0 +1,23 @@
+services:
+  recommender:
+    build:
+      context: ./server-skeleton
+      dockerfile: Dockerfile
+    container_name: muse-personal-llm-recommender-skill
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      # Wire your own provider keys here when you implement decodePrompts()
+      # and searchOne() in server.mjs. Never commit real keys.
+      # - LLM_API_KEY=
+      # - SEARCH_API_KEY=
+    volumes:
+      # Profile + config live in the repo root and are mounted read-write
+      # so the wizard and the server share them. Data stays in the container.
+      - ../profile.json:/app/profile.json
+      - ../config.json:/app/config.json
+      - recommender-data:/app/deploy/server-skeleton/data
+    restart: unless-stopped
+volumes:
+  recommender-data:

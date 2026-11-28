@@ -1,0 +1,1 @@
+{"description":"EXAMPLE preset. Daily news, current affairs, and deep reads. For a reader who wants to stay informed in 20 minutes a day.","formats":["article"],"minutesPerDay":20,"name":"news-reader","topics":[{"label":"World news","weight":0.65},{"label":"Technology","weight":0.6},{"label":"Science","weight":0.5},{"label":"Long reads","weight":0.4}]}

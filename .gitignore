@@ -1,0 +1,6 @@
+# Generated / local-only — never commit these.
+profile.json
+config.json
+deploy/server-skeleton/data/
+node_modules/
+.DS_Store

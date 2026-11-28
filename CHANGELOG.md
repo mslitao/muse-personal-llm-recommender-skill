@@ -1,0 +1,79 @@
+# Changelog
+
+All notable changes to the Personal Recommender shareable package.
+
+## [0.1.0] — 2026-11-27
+
+First shareable snapshot. Repo name decided: **muse-personal-llm-recommender-skill**
+(public, MIT). Not yet pushed to GitHub — awaiting the owner's push approval.
+
+### Added
+
+- `SKILL.md` — Muse skill: architecture, decoder-as-agent-delegation,
+  MMR, attention, 3-tower reward, exploration, read state, long/short-term
+  tracking, cap 0.70, spacing, light English UI, ML Scientist role.
+- `README.md` — plain-language design, quick start, daily loop, privacy.
+- `schemas/` — JSON schemas for profile, event, feed item, attention,
+  reward.
+- `prompts/` — decoder slots + agent/tool mapping, ranker formula,
+  exploration (Thompson Sampling), why-now templates, seed-profile
+  questionnaire.
+- `examples/seed-profile.example.md` — fill-in seed profile; every value
+  marked EXAMPLE.
+- `deploy/` — deployment guide, Muse-space guide, docker-compose, and a
+  reference server skeleton (file-backed, no external services).
+- `.github/` — bug-report / feature-request templates, PR template.
+- `LICENSE` — MIT (recommended: simple, permissive, most shareable).
+- `install.sh` — one-command install (Node check, config, setup wizard,
+  server dependencies). `scripts/setup.mjs` — guided first-run wizard
+  that seeds `profile.json` by asking a few questions.
+- `config.example.json` + `config.schema.json` + `config.md` — every
+  tunable parameter (feed size/slots, ranker weights, attention, reward,
+  topic cap 0.70, decay rates, exploration, MMR, read state, nightly).
+- `deploy/` — deployment guide, Muse-space guide, docker-compose +
+  Dockerfile, reference server skeleton (file-backed, no dependencies).
+
+### Added in this revision (audience, init, customisation)
+
+- Neutral by default: family lenses, age-fit, and local context are now
+  optional modules (`config.modules`), all off by default; the setup
+  wizard asks for household context only optionally. `examples/personas.md`
+  shows mixed EXAMPLE personas (28-year-old woman, 45-year-old man,
+  parent, student, fitness enthusiast).
+- Zero-config auto-start: `scripts/init.mjs` runs wizard + first feed end
+  to end; `--skip` starts from neutral defaults. The reference server's
+  search step now really works with no key: public RSS sources from
+  `config.sources` (Google News RSS) feed the first feed within minutes.
+- Guided customisation: `scripts/guide.mjs` (plain-language proposals,
+  applied only on yes) and preset packs in `presets/` with one-tap apply
+  (`scripts/apply-preset.mjs`), documented in README and SKILL.md.
+- `config.sources` (public RSS/API source list) and `config.modules`.
+- Setup wizard rewritten: 3 quick questions (interests, formats, minutes
+  per day), no per-interest weight prompts, works with piped stdin as
+  well as interactively. (The previous version exited early on piped
+  input — fixed and re-tested.)
+
+### Corrected in this revision
+
+- Ranker formula corrected to the verified live implementation:
+  `total = 0.5 × R_watch + 0.3 × R_like + 0.2 × R_save + diversityBonus
+  − fatiguePenalty − imagePenalty + boosts`. An earlier 0.35/0.20
+  component sum is superseded and is noted as such wherever it appears.
+- Decoder slots corrected to 8 base slots (verified against the live
+  implementation), with a deterministic template fallback on inference
+  failure.
+- All example personal data scrubbed: no names, cities, venues,
+  timezones, dates, weights, or topics from the original user remain;
+  every example value is marked EXAMPLE.
+
+### Known gaps (see `deploy/DEPLOYMENT.md`)
+
+- The reference server is a skeleton: it implements the action surface
+  and the ranker, but the LLM-teacher decode step and the live search
+  connectors are stubs the installer must wire to their own provider.
+- The original Muse-space implementation's client/server source was not
+  cleanly extractable; the package distils its behaviour, it does not
+  contain its code.
+- Open issues carried over from the original build: real-photo coverage
+  below the 70% target on some feeds, why-now lines occasionally null,
+  per-head coverage occasionally 5/6 instead of 6/6.
