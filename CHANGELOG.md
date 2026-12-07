@@ -2,6 +2,17 @@
 
 All notable changes to the Personal Recommender shareable package.
 
+## [0.3.1] — Unreleased (README, mockups, discoverability)
+
+- README rewritten for humans and for AI: one-paragraph TL;DR, a
+  30-second "how it works" list, badges, keywords, and two mockup
+  screenshots (`docs/feed-mockup.webp`, `docs/about-me-mockup.webp`,
+  illustrative — the real UI follows the same layout).
+- Suggested GitHub topics (add in repo Settings → About, the API token
+  cannot set them): personal-recommender, llm-recommendation, onerec,
+  recommender-system, muse, muse-skill, daily-feed,
+  attention-mechanism, personal-ai, self-hosted.
+
 ## [0.3.0] — Unreleased (BOS, card templates, granular feedback)
 
 - **BOS end-to-end.** The decoder predicts a BOS label per slot first

@@ -1,15 +1,50 @@
 # Personal Recommender — `muse-personal-llm-recommender-skill`
 
-Repo: **muse-personal-llm-recommender-skill** (public, MIT). Install it with one command (below) and it works for anyone — all personalisation comes from your own seeded profile, nothing about the original user is baked in.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Install: zero questions](https://img.shields.io/badge/install-zero%20questions-brightgreen.svg)](#install-in-muse--zero-questions)
+[![Feed: 20 items / day](https://img.shields.io/badge/feed-20%20items%2Fday-blue.svg)](#the-daily-loop)
 
-A single-user, OneRec-inspired daily recommender. No model training, no
-crowd data, no ads. You are the only user.
+> **Your own personal recommender, in one line:** a daily feed of 20 things
+> worth your time — news, videos, reminders, ideas, and summaries — picked
+> for you alone by an LLM that learns from what you actually watch, like,
+> and skip. No model training, no crowd data, no ads, no tracking. You are
+> the only user, and your data never leaves your machine.
+
+Repo: **muse-personal-llm-recommender-skill** (public, MIT). Install it with
+one command (below) and it works for anyone — all personalisation comes
+from your own seeded profile, nothing about the original user is baked in.
+
+**Keywords:** personal recommender, LLM recommendation, OneRec, recommender
+system, daily feed, attention mechanism, reward model, exploration, Muse
+skill, self-hosted, single-user AI.
+
+## What it looks like
+
+*Mockups (illustrative — the real UI follows the same layout, light theme,
+English text):*
+
+| Daily feed | About me |
+|---|---|
+| ![Daily feed mockup — reminders strip on top, news / video / creator-idea cards with photos](docs/feed-mockup.webp) | ![About me mockup — Profile interest bars and 7-day Context activity strip](docs/about-me-mockup.webp) |
+| Reminders on top, then photo cards: news, video, creator ideas. | Your long-term interests as bars; your recent activity as a 7-day strip. |
 
 An LLM acts as the **teacher**: it encodes your engagement into a profile,
 decodes that profile into a handful of search prompts (each prompt also
 predicts *which agent/tool* should run it), each prompt triggers a backend
 search, and a small transparent ranker — yours alone — assembles a daily
 must-watch / must-read feed of about 20 items.
+
+**How it works, in 30 seconds:**
+
+1. **You engage** — watch, like, save, skip. Every action is an event.
+2. **It encodes** — events become topic weights (long-term vs short-term).
+3. **It decodes** — a BOS label picks the card type first (`BOS_NEWS`,
+   `BOS_VIDEO`, `BOS_REMINDER` …), then a search prompt is written.
+4. **It searches & ranks** — each prompt runs one backend search; a
+   transparent weighted ranker assembles 20 items, spaced so similar
+   topics never sit together.
+5. **You engage again** — and the loop repeats. Hiding one post never
+   kills its whole topic; only "less of this topic" does that.
 
 Inspired by [OneRec](https://arxiv.org/abs/2502.18965) (Deng et al.,
 Kuaishou, 2025) and OneRec-V2 (arXiv:2508.20900), re-implemented at
@@ -18,10 +53,12 @@ reward shaping, and iterative preference alignment are kept; the MoE, the
 learned reward model, and the billion-user serving stack are replaced by an
 LLM teacher + a weighted ranker you can read.
 
-> **Status: v0.1.0.** This is the first shareable snapshot. It ships a Muse
-> skill, JSON schemas, decoder/ranker prompt templates, and a reference
-> server skeleton. The full Muse-space implementation it was distilled from
-> is not yet extractable as runnable code (see
+> **Status: v0.3.0.** This snapshot ships a Muse skill, JSON schemas,
+> decoder/ranker prompt templates, a reference server skeleton, BOS
+> decoding, a card-template registry, granular feedback, a reminders
+> hub, behaviour-predicted digests, and a zero-question install. The
+> full Muse-space implementation it was distilled from is not yet
+> extractable as runnable code (see
 > [`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md#what-could-not-be-extracted) —
 > the honest gaps are listed there).
 
